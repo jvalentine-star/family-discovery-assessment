@@ -241,6 +241,15 @@ button{border:0;border-radius:9px;padding:11px 18px;font:inherit;font-weight:750
 </div>
 <div class="field"><label for="hardest_compromises">Which compromises would be hardest for your family to accept? Choose up to three.</label><textarea id="hardest_compromises" name="hardest_compromises" placeholder="Lower school fit; higher fees; different sector; different gender setting; smaller home; less land; different property type; less preferred suburb; longer commute; more renovation; slower timing..."></textarea></div>
 <div class="field"><label for="most_flexible_areas">Which areas are you most open to being flexible on if that creates a stronger overall outcome? Choose up to three.</label><textarea id="most_flexible_areas" name="most_flexible_areas" placeholder="School sector; gender setting; fees; school preference; suburb; property type; home size; land; renovation; commute; timing..."></textarea></div>
+<div class="field" id="equalOptionsRanking"><label>If options come out equal on your schooling priorities, which of these matters most to your family?</label>
+<div class="callout">You’ve told us what matters most for your children’s schooling, and we use that first. Sometimes two or more options come out equal on those priorities. If that happens, we use this order to choose between them. Please put them in order from 1 to 4.</div>
+<div class="grid">
+<div class="field"><label for="equal_rank_1">1. First</label><select id="equal_rank_1" name="equal_rank_1" class="equal-rank"><option value="">Select</option><option>Total cost</option><option value="Travel">Travel time</option><option value="Certainty of a place">Certainty of getting a place</option><option>Giving up the least</option></select></div>
+<div class="field"><label for="equal_rank_2">2. Second</label><select id="equal_rank_2" name="equal_rank_2" class="equal-rank"><option value="">Select</option><option>Total cost</option><option value="Travel">Travel time</option><option value="Certainty of a place">Certainty of getting a place</option><option>Giving up the least</option></select></div>
+<div class="field"><label for="equal_rank_3">3. Third</label><select id="equal_rank_3" name="equal_rank_3" class="equal-rank"><option value="">Select</option><option>Total cost</option><option value="Travel">Travel time</option><option value="Certainty of a place">Certainty of getting a place</option><option>Giving up the least</option></select></div>
+<div class="field"><label for="equal_rank_4">4. Fourth</label><select id="equal_rank_4" name="equal_rank_4" class="equal-rank"><option value="">Select</option><option>Total cost</option><option value="Travel">Travel time</option><option value="Certainty of a place">Certainty of getting a place</option><option>Giving up the least</option></select></div>
+</div>
+</div>
 <div class="nav"><button type="button" class="btn-secondary back">Back</button><button type="button" class="btn-primary next">Continue</button></div>
 </section>
 
@@ -450,11 +459,17 @@ function collectForm(){
     school_constraints:{sector_preference:raw.school_sector_preference||'',sector_flexibility:raw.school_sector_flexibility||'',sector_reason:raw.school_sector_reason||'',gender_preference:raw.gender_preference||'',gender_flexibility:raw.gender_flexibility||'',gender_reason:raw.gender_reason||'',gender_child_overrides:raw.gender_child_overrides||'',same_school_importance:raw.same_school_importance||'',same_school_flexibility:raw.same_school_flexibility||'',split_school_logistics:raw.split_school_logistics||'',faith_importance:raw.faith_importance||'',faith_detail:raw.faith_detail||'',faith_notes:raw.faith_notes||'',preferred_schools:raw.preferred_schools||'',excluded_schools:raw.excluded_schools||'',preferred_fee_level:raw.school_fee_preference||'',fee_basis:raw.fee_basis||'',fee_flexibility:raw.school_fee_flexibility||'',commute:{mode:raw.school_commute_mode||'',ideal_minutes:raw.school_commute_ideal||'',max_minutes:raw.school_commute_max||'',flexibility:raw.school_commute_flexibility||'',independent_travel_notes:raw.independent_travel_notes||''}},
     property:{budget:raw.purchase_budget||'',budget_flexibility:raw.budget_flexibility||'',property_type:raw.property_type||'',property_type_flexibility:raw.property_type_flexibility||'',home_requirements:{bedrooms:{minimum:raw.bedrooms_min||'',ideal:raw.bedrooms_ideal||''},bathrooms:{minimum:raw.bathrooms_min||'',ideal:raw.bathrooms_ideal||''},parking:{minimum:raw.parking_min||'',ideal:raw.parking_ideal||''}},land_outdoor:{preferred_sqm:raw.land_preferred||'',minimum_sqm:raw.land_minimum||'',function:raw.outdoor_function||''},renovation_tolerance:raw.renovation_tolerance||'',renovation_flexibility:raw.renovation_flexibility||'',other_home_site_street:raw.other_home_requirements||'',preferred_areas:raw.preferred_areas||'',excluded_areas:raw.excluded_areas||''},
     location_lifestyle:{destinations,lifestyle_priorities:raw.lifestyle_priorities||''},
-    financial_tradeoffs:{known_finance_changes:raw.finance_constraints||'',lower_fee_preference:raw.lower_fee_preference||'',fee_overrun_tolerance:raw.fee_overrun_tolerance||'',fee_overrun_meaning:raw.fee_overrun_meaning||'',public_zone_tradeoff:raw.public_zone_tradeoff||'',current_home_strategy:raw.current_home_strategy||'',current_home_flexibility:raw.current_home_flexibility||'',hardest_compromises:raw.hardest_compromises||'',most_flexible_areas:raw.most_flexible_areas||''},
+    financial_tradeoffs:{known_finance_changes:raw.finance_constraints||'',lower_fee_preference:raw.lower_fee_preference||'',fee_overrun_tolerance:raw.fee_overrun_tolerance||'',fee_overrun_meaning:raw.fee_overrun_meaning||'',public_zone_tradeoff:raw.public_zone_tradeoff||'',current_home_strategy:raw.current_home_strategy||'',current_home_flexibility:raw.current_home_flexibility||'',hardest_compromises:raw.hardest_compromises||'',most_flexible_areas:raw.most_flexible_areas||'',equal_options_ranking:[1,2,3,4].map(n=>raw[`equal_rank_${n}`]||'')},
     confirmation:{confirmed_strategy_profile:raw.confirmed_strategy_profile||'',consistency_check:raw.consistency_check||'',family_open_questions:raw.family_open_questions||''},
     source_discovery_imported:Object.keys(discoveryData).length>0
   };
 }
+function rankingText(r){return r.some(Boolean)?r.map((x,i)=>`${i+1}. ${x||'not yet chosen'}`).join('\n'):'not yet confirmed'}
+function updateEqualRanking(){
+  const picks=[...document.querySelectorAll('.equal-rank')];
+  picks.forEach(sel=>[...sel.options].forEach(o=>{o.disabled=!!o.value&&picks.some(x=>x!==sel&&x.value===o.value)}));
+}
+document.querySelectorAll('.equal-rank').forEach(el=>el.addEventListener('change',updateEqualRanking));
 function generateConfirmationSummary(){
   const d=collectForm();
   const nonneg=[],strong=[],flex=[];
@@ -487,7 +502,10 @@ Hardest compromises
 ${d.financial_tradeoffs.hardest_compromises||'not yet confirmed'}
 
 Areas most open to flexibility
-${d.financial_tradeoffs.most_flexible_areas||'not yet confirmed'}`;
+${d.financial_tradeoffs.most_flexible_areas||'not yet confirmed'}
+
+If options come out equal
+${rankingText(d.financial_tradeoffs.equal_options_ranking)}`;
   const box=document.getElementById('confirmed_strategy_profile');if(!box.value.trim())box.value=text;
 }
 function makeSummary(d){
@@ -525,6 +543,9 @@ ${d.financial_tradeoffs.hardest_compromises}
 
 Most flexible areas
 ${d.financial_tradeoffs.most_flexible_areas}
+
+If options come out equal
+${rankingText(d.financial_tradeoffs.equal_options_ranking)}
 
 Confirmed strategy profile
 ${d.confirmation.confirmed_strategy_profile}
